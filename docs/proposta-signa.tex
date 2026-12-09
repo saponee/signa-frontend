@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[italian]{babel}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, urlcolor=accent, linkcolor=accent]{hyperref}
+% Palette colori (antracite, grigio sobrio, ottanio scuro)
+\definecolor{textdark}{HTML}{22252A}
+\definecolor{textmuted}{HTML}{5A626A}
+\definecolor{accent}{HTML}{1B5E63}
+\definecolor{rulelight}{HTML}{DCE2E6}
+
+% Stile generale del testo (compattato per stare comodamente in 1 pagina)
+\color{textdark}
+\linespread{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+% Liste pulite e coordinate con il colore d'accento
+\setlist{nosep, leftmargin=1.4em, itemsep=1.5pt}
+\setlist[itemize]{label={\color{accent}\bfseries --}}
+\setlist[enumerate]{label={\color{accent}\bfseries\arabic*.}}
+
+% Sezioni numerate 01-05 con sottile divisorio grigio chiaro
+\renewcommand{\thesection}{0\arabic{section}}
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries\color{textdark}}
+  {\color{accent}\thesection}
+  {0.65em}
+  {}
+  [\vspace{1.5pt}{\color{rulelight}\titlerule[0.5pt]}]
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+
+\begin{document}
+
+
+% Intestazione editoriale
+{\footnotesize\bfseries\color{accent}\MakeUppercase{Front-End Engineering} \textperiodcentered{} a.a.\ 2026/27}
+
+\vspace{2pt}
+{\LARGE\bfseries\color{textdark} Proposta di progetto: Signa}
+
+\vspace{3pt}
+{\small\color{textmuted}\textbf{Gruppo:} Franco Giancola, 308461 \textperiodcentered{} Emanuele Gaetano Morales, 307085}
+
+\vspace{1pt}
+{\small\color{textmuted}\textbf{Repository GitHub:} \href{https://github.com/saponee/signa-frontend}{\texttt{github.com/saponee/signa-frontend}}}
+
+\vspace{4pt}
+{\color{accent}\rule{\linewidth}{0.8pt}}
+\vspace{1pt}
+
+\section{Il soggetto}
+
+Un'applicazione web in React in cui gli utenti allegano foto e brevi note testuali in \textbf{una posizione specifica della mappa}. Un contenuto si può creare e vedere \textbf{solo se l'utente si trova fisicamente nella zona}: l'app controlla la posizione dell'utente tramite il browser. Così ogni zona mostra solo i ricordi lasciati lì.
+
+L'app è pensata per i \textbf{viaggiatori} che vogliono lasciare un ricordo legato a un luogo visitato. Oltre a caricare i propri ricordi, gli utenti possono creare zone, commentare i contenuti, votarli e salvarli tra i preferiti. Possono anche unire più zone in un \textbf{unico percorso} e condividerlo: mostra le zone da visitare, e i contenuti si aprono solo quando si arriva lì.
+
+\section{Le tre caratteristiche}
+
+\begin{enumerate}
+  \item \textbf{Una collezione.} L'elenco delle zone e dei contenuti della zona in cui ci si trova, che si può filtrare (per categoria, per tipo di contenuto) e ordinare (per data, per voti).
+  \item \textbf{Crea, modifica, elimina.} Gli utenti creano, modificano ed eliminano zone, contenuti, commenti e percorsi con dei form. Le modifiche restano dopo il ricaricamento, perché i dati stanno su un server: json-server in sviluppo, Supabase in produzione.
+  \item \textbf{Dati esterni.} La mappa viene presa da OpenStreetMap (con la libreria Leaflet). La ricerca degli indirizzi e il recupero delle coordinate geografiche usano Nominatim tramite chiamate asincrone, con gestione degli stati di caricamento ed errore. Sono servizi pubblici e senza chiave. La posizione dell'utente si legge con la Geolocation API del browser (gestiamo anche il permesso negato).
+\end{enumerate}
+
+\section{Entità e relazioni}
+
+\begin{itemize}
+  \item \textbf{Utente}: chi usa l'app.
+  \item \textbf{Zona}: un'area sulla mappa (nome, categoria, centro, raggio). È creata da un utente. Si è dentro la zona se la distanza dal centro è minore del raggio.
+  \item \textbf{Contenuto}: una foto o una breve nota testuale (titolo, descrizione, tipo, immagine, coordinate, data). È inserito in un punto preciso all'interno di una zona e ha un autore.
+  \item \textbf{Commento}: un testo scritto da un utente su un contenuto.
+  \item \textbf{Voto}: un utente segna un contenuto come utile.
+  \item \textbf{Preferito}: un utente salva un contenuto aggiungendolo fra i preferiti.
+  \item \textbf{Percorso}: una lista ordinata di zone, creata da un utente.
+\end{itemize}
+
+\vspace{1.5pt}
+Le relazioni principali sono queste:
+
+\begin{itemize}
+  \item Un utente crea molte zone, molti contenuti, molti commenti e molti percorsi.
+  \item Una zona contiene molti contenuti, e un contenuto ha molti commenti, voti e preferiti.
+  \item Un percorso contiene molte zone, e una zona può stare in molti percorsi.
+\end{itemize}
+
+\vspace{1.5pt}
+\textbf{Identità degli utenti.} All'inizio useremo una scelta ``chi sono io'' (lista di utenti, senza password); poi, se avremo tempo, il login con Supabase.
+
+\section{Applicazioni simili e cosa facciamo di diverso}
+
+\begin{itemize}
+  \item \textbf{Google Maps} permette di aggiungere foto a un luogo, ma i contenuti sono legati a schede commerciali e si perdono tra migliaia di recensioni generiche. Noi leghiamo \textbf{ricordi personali} a punti precisi, che si possono lasciare e rivedere solo trovandosi davvero lì.
+  \item \textbf{Mapillary} raccoglie foto scattate lungo le strade, per costruire mappe. Il nostro è un servizio \textbf{sociale}, con commenti, voti e preferiti.
+  \item \textbf{Snap Map} mostra contenuti sulla mappa, ma spariscono presto. Da noi i contenuti \textbf{restano} e si possono \textbf{raccogliere in percorsi}.
+\end{itemize}
+
+\section{Una domanda sul server}
+
+Ci sono cose che non possono stare né nel client né nelle regole del database? Per ora pensiamo di no, con un limite: la posizione arriva dal browser e può essere falsificata. Il controllo sta nel client e lo diremo nel report. Le immagini stanno su Supabase Storage e i dati sono protetti dalle regole Row Level Security. 
+
+\end{document}

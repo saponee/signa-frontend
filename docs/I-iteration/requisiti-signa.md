@@ -273,3 +273,20 @@ I form di creazione e modifica hanno indirizzi propri (per esempio `/zones/new`,
 **RNF-21 · Posizione simulata in sviluppo.** Le funzioni legate alla zona (per esempio RF-04, RF-10, RF-12) devono potersi provare e mostrare senza trovarsi davvero nella zona. Nella build di sviluppo un clic sulla mappa imposta una posizione simulata, che sostituisce quella del browser finché un comando non torna alla posizione reale. Nella build di produzione la funzione non c'è.
 *Verifica:* con `npm run dev`, la posizione simulata dentro una zona ne sblocca i contenuti; nella build di produzione (`npm run build`) il comando non compare.
 
+
+## 05 · Mockup
+
+I mockup coprono le storie **MUST** e sono disegnati per lo schermo di un telefono (390 × 844 px), come chiede RNF-01. Le schermate sono collegate tra loro e si possono provare come prototipo cliccabile aprendo [prototipo-signa.html](prototipo-signa.html) in un browser; [Signa · Mockup.pdf](<Signa · Mockup.pdf>) le raccoglie in versione statica. Nomi, zone e contenuti sono dati di esempio.
+
+| Schermata | Storie |
+|---|---|
+| Mappa · dentro una zona | RF-03, RF-04, RF-05, RF-06 |
+| Chi sono io | RF-01 |
+| Mappa · permesso negato | RF-03 |
+| Nuova zona | RF-06, RF-07 |
+| Zona · dentro | RF-10, RF-15, RF-16 |
+| Zona · fuori | RF-10 |
+| Contenuto (con conferma di eliminazione) | RF-11, RF-13, RF-20 |
+| Nuovo ricordo (lo stesso form serve per la modifica) | RF-12, RF-13 |
+| Nuovo percorso | RF-23 |
+| Percorso sulla mappa | RF-25 |
